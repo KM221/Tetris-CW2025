@@ -23,6 +23,7 @@ public class Main extends Application {
         if (location == null) {
             throw new RuntimeException("FXML not found: ensure gameLayout.fxml is on the classpath under resources");
         }
+
         ResourceBundle resources = null;
         FXMLLoader fxmlLoader = new FXMLLoader(location, resources);
         Parent root = fxmlLoader.load();
@@ -41,6 +42,7 @@ public class Main extends Application {
 
 
     public static void main(String[] args) {
+
         launch(args);
     }
 }

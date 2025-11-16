@@ -245,6 +245,16 @@ public class GuiController implements Initializable {
     }
 
     public void pauseGame(ActionEvent actionEvent) {
+        if (pauseButton.isSelected()) { //implementing pause functionality
+            // Pause the game
+            timeLine.pause();
+            isPause.setValue(Boolean.TRUE);
+        } else {
+            // Resume the game
+            timeLine.play();
+            isPause.setValue(Boolean.FALSE);
+        }
         gamePanel.requestFocus();
     }
+
 }
