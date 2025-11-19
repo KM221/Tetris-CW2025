@@ -70,3 +70,13 @@
     -fx-fill: yellow;
     -fx-text-fill: yellow;
 }
+
+.ghostBrick {
+    -fx-fill: transparent; /* See-through center */
+    -fx-stroke: white;     /* White outline */
+    -fx-stroke-width: 2;  /* Thickness of the outline */
+    -fx-stroke-dash-array: 5 5; /* Creates the dashed effect */
+    -fx-opacity: 0.5;      /* Semi-transparent */
+    -fx-arc-height: 7;     /* Rounded corners */
+    -fx-arc-width: 7;     /* Rounded corners */
+}

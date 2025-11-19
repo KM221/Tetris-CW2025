@@ -51,6 +51,14 @@ public class GuiController implements Initializable {
     private GridPane brickPanel;
 
     @FXML
+    private GridPane ghostPanel;
+
+    private Rectangle[][] ghostRectangles;
+
+    @FXML
+    private GridPane nextBrick;
+
+    @FXML
     private GameOverPanel gameOverPanel;
 
     private Rectangle[][] displayMatrix;
@@ -58,6 +66,8 @@ public class GuiController implements Initializable {
     private InputEventListener eventListener;
 
     private Rectangle[][] rectangles;
+
+    private Rectangle[][] nextBrickRectangles;
 
     private Timeline timeLine;
 
@@ -118,6 +128,16 @@ public class GuiController implements Initializable {
             }
         }
 
+        ghostRectangles = new Rectangle[brick.getBrickData().length][brick.getBrickData()[0].length];
+        for (int i = 0; i < brick.getBrickData().length; i++) {
+            for (int j = 0; j < brick.getBrickData()[i].length; j++) {
+                Rectangle rectangle = new Rectangle(BRICK_SIZE, BRICK_SIZE);
+                rectangle.getStyleClass().add("ghostBrick"); // Apply CSS class
+                ghostRectangles[i][j] = rectangle;
+                ghostPanel.add(rectangle, j, i);
+            }
+        }
+
         rectangles = new Rectangle[brick.getBrickData().length][brick.getBrickData()[0].length];
         for (int i = 0; i < brick.getBrickData().length; i++) {
             for (int j = 0; j < brick.getBrickData()[i].length; j++) {
@@ -126,7 +146,20 @@ public class GuiController implements Initializable {
                 rectangles[i][j] = rectangle;
                 brickPanel.add(rectangle, j, i);
             }
+            ghostPanel.setLayoutX(gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE);
         }
+
+        int[][] nextBrickData = brick.getNextBrickData();
+        nextBrickRectangles = new Rectangle[nextBrickData.length][nextBrickData[0].length];
+        for (int i = 0; i < nextBrickData.length; i++) {
+            for (int j = 0; j < nextBrickData[i].length; j++) {
+                Rectangle rectangle = new Rectangle(BRICK_SIZE, BRICK_SIZE);
+                rectangle.setFill(getFillColor(nextBrickData[i][j]));
+                nextBrickRectangles[i][j] = rectangle;
+                nextBrick.add(rectangle, j, i);
+            }
+        }
+
         brickPanel.setLayoutX(gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE);
         brickPanel.setLayoutY(-42 + gamePanel.getLayoutY() + brick.getyPosition() * brickPanel.getHgap() + brick.getyPosition() * BRICK_SIZE);
 
@@ -176,11 +209,35 @@ public class GuiController implements Initializable {
 
     private void refreshBrick(ViewData brick) {
         if (isPause.getValue() == Boolean.FALSE) {
-            brickPanel.setLayoutX(gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE);
-            brickPanel.setLayoutY(-42 + gamePanel.getLayoutY() + brick.getyPosition() * brickPanel.getHgap() + brick.getyPosition() * BRICK_SIZE);
+            // 1. Calculate coordinates
+            double xPos = gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE;
+            double yPosReal = -42 + gamePanel.getLayoutY() + brick.getyPosition() * brickPanel.getHgap() + brick.getyPosition() * BRICK_SIZE;
+            double yPosGhost = -42 + gamePanel.getLayoutY() + brick.getGhostYPosition() * brickPanel.getHgap() + brick.getGhostYPosition() * BRICK_SIZE;
+
+            // 2. Update Real Brick Panel
+            brickPanel.setLayoutX(xPos);
+            brickPanel.setLayoutY(yPosReal);
+
+            // 3. Update Ghost Panel
+            ghostPanel.setLayoutX(xPos);
+            ghostPanel.setLayoutY(yPosGhost);
+
             for (int i = 0; i < brick.getBrickData().length; i++) {
                 for (int j = 0; j < brick.getBrickData()[i].length; j++) {
-                    setRectangleData(brick.getBrickData()[i][j], rectangles[i][j]);
+                    int colorCode = brick.getBrickData()[i][j];
+
+                    // Update Real Brick
+                    setRectangleData(colorCode, rectangles[i][j]);
+
+                    // Update Ghost Brick Visibility
+                    // If the cell is empty (0), the ghost rectangle should be invisible
+                    if (colorCode == 0) {
+                        ghostRectangles[i][j].setVisible(false);
+                    } else {
+                        ghostRectangles[i][j].setVisible(true);
+                        // Optional: If you want the ghost outline to match the brick color
+                        // ghostRectangles[i][j].setStroke(getFillColor(colorCode));
+                    }
                 }
             }
         }

@@ -99,7 +99,23 @@ public class SimpleBoard implements Board {
 
     @Override
     public ViewData getViewData() {
-        return new ViewData(brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY(), brickGenerator.getNextBrick().getShapeMatrix().get(0));
+        return new ViewData(brickRotator.getCurrentShape(), (int) currentOffset.getX(), (int) currentOffset.getY(), brickGenerator.getNextBrick().getShapeMatrix().get(0), getGhostY());
+    }
+
+    private int getGhostY() {
+        int[][] currentMatrix = MatrixOperations.copy(currentGameMatrix);
+        int[][] currentShape = brickRotator.getCurrentShape();
+        int x = (int) currentOffset.getX();
+        int y = (int) currentOffset.getY();
+
+        // Simulate dropping the brick down until it hits something
+        while (true) {
+            y++;
+            if (MatrixOperations.intersect(currentMatrix, currentShape, x, y)) {
+                // We found a collision, so the valid position is one step back
+                return y - 1;
+            }
+        }
     }
 
     @Override
