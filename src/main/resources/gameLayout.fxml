@@ -34,22 +34,13 @@
         <Button text="New Game" onAction="#newGame" styleClass="ipad-dark-grey" prefWidth="140"/>
         <ToggleButton text="Pause" styleClass="ipad-dark-grey" onAction="#pauseGame" prefWidth="140"
                       fx:id="pauseButton"/>
+
+
         <VBox fx:id="helpBox">
 
             <Text styleClass="helpInfo" wrappingWidth="150">
                 <![CDATA[
                 Use arrow keys (←, ↑, →, ↓) or (A,S,D,W) keys for movement and rotating.
-                ]]>
-            </Text>
-            <Text styleClass="helpInfo" wrappingWidth="150">
-                <![CDATA[
-                N - start new game.
-                ]]>
-            </Text>
-
-            <Text styleClass="helpInfo" wrappingWidth="150">
-                <![CDATA[
-                P - pause/resume.
                 ]]>
             </Text>
 
