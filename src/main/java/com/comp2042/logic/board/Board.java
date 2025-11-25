@@ -1,4 +1,8 @@
-package com.comp2042;
+package com.comp2042.logic.board;
+
+import com.comp2042.logic.movement.ClearRow;
+import com.comp2042.logic.scoring.Score;
+import com.comp2042.model.ViewData;
 
 public interface Board {
 
@@ -11,6 +15,9 @@ public interface Board {
     boolean rotateLeftBrick();
 
     boolean createNewBrick();
+
+    // Hold current piece (store/swap). Does nothing if already used this turn or if swap would collide.
+    void holdCurrentBrick();
 
     int[][] getBoardMatrix();
 

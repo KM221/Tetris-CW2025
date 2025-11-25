@@ -1,14 +1,25 @@
 package com.comp2042;
 
+import com.comp2042.logic.board.Board;
+import com.comp2042.logic.board.SimpleBoard;
+import com.comp2042.logic.movement.ClearRow;
+import com.comp2042.logic.movement.DownData;
+import com.comp2042.logic.movement.MoveEvent;
+import com.comp2042.model.ViewData;
+import com.comp2042.ui.GuiController;
+
 public class GameController implements InputEventListener {
 
-    private Board board = new SimpleBoard(25, 10);
+    // Board now uses your new constants-based default constructor
+    private final Board board = new SimpleBoard();
 
     private final GuiController viewGuiController;
 
     public GameController(GuiController c) {
-        viewGuiController = c;
+        this.viewGuiController = c;
+
         board.createNewBrick();
+
         viewGuiController.setEventListener(this);
         viewGuiController.initGameView(board.getBoardMatrix(), board.getViewData());
         viewGuiController.bindScore(board.getScore().scoreProperty());
@@ -18,23 +29,50 @@ public class GameController implements InputEventListener {
     public DownData onDownEvent(MoveEvent event) {
         boolean canMove = board.moveBrickDown();
         ClearRow clearRow = null;
+
         if (!canMove) {
             board.mergeBrickToBackground();
+
             clearRow = board.clearRows();
             if (clearRow.getLinesRemoved() > 0) {
                 board.getScore().add(clearRow.getScoreBonus());
             }
+
             if (board.createNewBrick()) {
                 viewGuiController.gameOver();
             }
 
             viewGuiController.refreshGameBackground(board.getBoardMatrix());
-
-        } else {
-            if (event.getEventSource() == EventSource.USER) {
-                board.getScore().add(1);
-            }
         }
+
+        return new DownData(clearRow, board.getViewData());
+    }
+
+    @Override
+    public DownData onHardDropEvent(MoveEvent event) {
+        int dropDistance = 0;
+        boolean canMove;
+        ClearRow clearRow = null;
+
+        // instantly drop until collision
+        do {
+            canMove = board.moveBrickDown();
+            if (canMove) dropDistance++;
+        } while (canMove);
+
+        board.mergeBrickToBackground();
+
+        clearRow = board.clearRows();
+        if (clearRow.getLinesRemoved() > 0) {
+            board.getScore().add(clearRow.getScoreBonus());
+        }
+
+        if (board.createNewBrick()) {
+            viewGuiController.gameOver();
+        }
+
+        viewGuiController.refreshGameBackground(board.getBoardMatrix());
+
         return new DownData(clearRow, board.getViewData());
     }
 
@@ -56,6 +94,11 @@ public class GameController implements InputEventListener {
         return board.getViewData();
     }
 
+    @Override
+    public ViewData onHoldEvent(MoveEvent event) {
+        board.holdCurrentBrick();
+        return board.getViewData();
+    }
 
     @Override
     public void createNewGame() {
