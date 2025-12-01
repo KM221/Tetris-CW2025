@@ -1,0 +1,17 @@
+.titleLabel {
+    -fx-font-size: 36px;
+    -fx-text-fill: #ff6600;
+    -fx-font-weight: bold;
+}
+
+.menuButton {
+    -fx-font-size: 20px;          /* Bigger font */
+    -fx-text-fill: white;         /* White text */
+    -fx-background-color: black;  /* Black background */
+    -fx-pref-width: 200px;        /* Wider button */
+    -fx-pref-height: 50px;        /* Taller button */
+}
+
+.menuButton:hover {
+    -fx-background-color: #333333; /* Dark gray on hover */
+}
