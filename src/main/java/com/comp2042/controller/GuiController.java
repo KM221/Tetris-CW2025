@@ -32,7 +32,7 @@ import java.util.ResourceBundle;
 
 public class GuiController implements Initializable {
 
-    private static final int BRICK_SIZE = 20;
+    private static final int BRICK_SIZE = 30;
 
     @FXML
     private GridPane gamePanel;
@@ -42,6 +42,12 @@ public class GuiController implements Initializable {
 
     @FXML
     private GridPane brickPanel;
+
+    @FXML
+    private javafx.scene.text.Text scoreText;
+
+    @FXML
+    private javafx.scene.text.Text levelText;
 
     @FXML
     private GameOverPanel gameOverPanel;
@@ -247,6 +253,7 @@ public class GuiController implements Initializable {
     }
 
     public void bindScore(IntegerProperty integerProperty) {
+        scoreText.textProperty().bind(integerProperty.asString("Score: %d"));
     }
 
     public void gameOver() {
@@ -300,6 +307,7 @@ public class GuiController implements Initializable {
 
     //Simple level display
     public void bindLevel(IntegerProperty levelProperty) {
+        levelText.textProperty().bind(levelProperty.asString("Level: %d"));
         levelProperty.addListener((observable, oldValue, newValue) -> {
             System.out.println("Level Up! Current Level: " + newValue);
         });

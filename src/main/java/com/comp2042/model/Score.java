@@ -26,7 +26,7 @@ public final class Score {
     public boolean addLines(int count) {
         linesClearedTotal += count;
         int currentLevel = level.getValue();
-        int newLevel = 1 + (linesClearedTotal / 10);
+        int newLevel = 1 + (linesClearedTotal / 5);
         if (newLevel > currentLevel) {
             level.setValue(newLevel);
             return true;
