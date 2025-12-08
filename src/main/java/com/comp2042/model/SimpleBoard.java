@@ -96,7 +96,29 @@ public class SimpleBoard implements Board {
 
     @Override
     public ViewData getViewData() {
-        return new ViewData(brickRotator.getCurrentShape(), currentOffset.x, currentOffset.y, brickGenerator.getNextBrick().getShapeMatrix().getFirst());
+        return new ViewData(
+                brickRotator.getCurrentShape(),
+                currentOffset.x,
+                currentOffset.y,
+                getGhostY(),
+                brickGenerator.getNextBrick().getShapeMatrix().getFirst()
+        );
+    }
+
+    //Calculate the Y-coordinate of the ghost piece
+    private int getGhostY() {
+        int[][] currentMatrix = MatrixOperations.copy(currentGameMatrix);
+        int[][] shape = brickRotator.getCurrentShape();
+        int tempY = currentOffset.y;
+
+        while (true) {
+            boolean conflict = MatrixOperations.intersect(currentMatrix, shape, currentOffset.x, tempY + 1);
+            if (conflict) {
+                break;
+            }
+            tempY++;
+        }
+        return tempY;
     }
 
     @Override

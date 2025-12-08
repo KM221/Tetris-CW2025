@@ -1,8 +1,11 @@
-package com.comp2042;
+package com.comp2042.controller;
+
+import com.comp2042.*;
+import com.comp2042.model.*;
 
 public class GameController implements InputEventListener {
 
-    private Board board = new SimpleBoard(25, 10);
+    private final Board board = new SimpleBoard(25, 10);
 
     private final GuiController viewGuiController;
 
@@ -12,6 +15,7 @@ public class GameController implements InputEventListener {
         viewGuiController.setEventListener(this);
         viewGuiController.initGameView(board.getBoardMatrix(), board.getViewData());
         viewGuiController.bindScore(board.getScore().scoreProperty());
+        viewGuiController.bindLevel(board.getScore().levelProperty());
     }
 
     @Override
@@ -21,8 +25,17 @@ public class GameController implements InputEventListener {
         if (!canMove) {
             board.mergeBrickToBackground();
             clearRow = board.clearRows();
+
             if (clearRow.getLinesRemoved() > 0) {
                 board.getScore().add(clearRow.getScoreBonus());
+                //Check whether the player has leveled up
+                boolean leveledUp = board.getScore().addLines(clearRow.getLinesRemoved());
+                if (leveledUp) {
+                    int currentLevel = board.getScore().levelProperty().getValue();
+                    double newSpeed = Math.max(100, 500 - (currentLevel - 1) * 100);
+                    viewGuiController.setGameSpeed(newSpeed);
+                }
+
             }
             if (board.createNewBrick()) {
                 viewGuiController.gameOver();

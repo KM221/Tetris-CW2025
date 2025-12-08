@@ -1,5 +1,12 @@
-package com.comp2042;
+package com.comp2042.controller;
 
+import com.comp2042.*;
+import com.comp2042.model.DownData;
+import com.comp2042.model.EventSource;
+import com.comp2042.model.EventType;
+import com.comp2042.view.GameOverPanel;
+import com.comp2042.view.NotificationPanel;
+import com.comp2042.model.ViewData;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.beans.property.BooleanProperty;
@@ -51,6 +58,8 @@ public class GuiController implements Initializable {
 
     private final BooleanProperty isGameOver = new SimpleBooleanProperty();
 
+    private final java.util.List<Rectangle> activeGhostCells = new java.util.ArrayList<>();
+
     @Override
     public void initialize(URL location, ResourceBundle resources) {
         Font.loadFont(getClass().getClassLoader().getResource("digital.ttf").toExternalForm(), 38);
@@ -76,6 +85,10 @@ public class GuiController implements Initializable {
                         moveDown(new MoveEvent(EventType.DOWN, EventSource.USER));
                         keyEvent.consume();
                     }
+                }
+                if (keyEvent.getCode() == KeyCode.P) {
+                    togglePause();
+                    keyEvent.consume();
                 }
                 if (keyEvent.getCode() == KeyCode.N) {
                     newGame(null);
@@ -159,8 +172,38 @@ public class GuiController implements Initializable {
 
     private void refreshBrick(ViewData brick) {
         if (isPause.getValue() == Boolean.FALSE) {
+            for (Rectangle rect : activeGhostCells) {
+                if (rect.getOpacity() < 1.0) {
+                    rect.setFill(Color.TRANSPARENT);
+                    rect.setOpacity(1.0);
+                }
+            }
+            activeGhostCells.clear();
+
+            int[][] shape = brick.getBrickData();
+            for (int i = 0; i < shape.length; i++) {
+                for (int j = 0; j < shape[i].length; j++) {
+                    if (shape[i][j] != 0) {
+                        int boardX = brick.getxPosition() + j;
+                        int boardY = brick.getGhostYPosition() + i;
+
+                        if (boardY >= 2 && boardY < displayMatrix.length && boardX >= 0 && boardX < displayMatrix[0].length) {
+                            Rectangle ghostRect = displayMatrix[boardY][boardX];
+                            if (ghostRect.getFill() == Color.TRANSPARENT) {
+                                ghostRect.setFill(Color.web("#cccccc"));
+                                ghostRect.setOpacity(0.3);
+                                ghostRect.setArcHeight(9);
+                                ghostRect.setArcWidth(9);
+                                activeGhostCells.add(ghostRect);
+                            }
+                        }
+                    }
+                }
+            }
+
             brickPanel.setLayoutX(gamePanel.getLayoutX() + brick.getxPosition() * brickPanel.getVgap() + brick.getxPosition() * BRICK_SIZE);
             brickPanel.setLayoutY(-42 + gamePanel.getLayoutY() + brick.getyPosition() * brickPanel.getHgap() + brick.getyPosition() * BRICK_SIZE);
+
             for (int i = 0; i < brick.getBrickData().length; i++) {
                 for (int j = 0; j < brick.getBrickData()[i].length; j++) {
                     setRectangleData(brick.getBrickData()[i][j], rectangles[i][j]);
@@ -170,6 +213,8 @@ public class GuiController implements Initializable {
     }
 
     public void refreshGameBackground(int[][] board) {
+        activeGhostCells.clear();
+
         for (int i = 2; i < board.length; i++) {
             for (int j = 0; j < board[i].length; j++) {
                 setRectangleData(board[i][j], displayMatrix[i][j]);
@@ -181,6 +226,7 @@ public class GuiController implements Initializable {
         rectangle.setFill(getFillColor(color));
         rectangle.setArcHeight(9);
         rectangle.setArcWidth(9);
+        rectangle.setOpacity(1.0);
     }
 
     private void moveDown(MoveEvent event) {
@@ -221,5 +267,41 @@ public class GuiController implements Initializable {
 
     public void pauseGame(ActionEvent actionEvent) {
         gamePanel.requestFocus();
+    }
+
+    //  Implementation of Pause Functionality
+    private void togglePause() {
+        gamePanel.requestFocus();
+        if (isPause.getValue() == Boolean.TRUE) {
+            isPause.setValue(Boolean.FALSE);
+            timeLine.play();
+            gamePanel.setOpacity(1.0);
+        } else {
+            isPause.setValue(Boolean.TRUE);
+            timeLine.pause();
+            gamePanel.setOpacity(0.5);
+        }
+    }
+
+    // Dynamically adjust game speed
+    public void setGameSpeed(double millis) {
+        if (timeLine.getKeyFrames().isEmpty() ||
+                timeLine.getKeyFrames().get(0).getTime().toMillis() != millis) {
+
+            timeLine.stop();
+            timeLine.getKeyFrames().clear();
+            timeLine.getKeyFrames().add(new KeyFrame(
+                    Duration.millis(millis),
+                    ae -> moveDown(new MoveEvent(EventType.DOWN, EventSource.THREAD))
+            ));
+            timeLine.play();
+        }
+    }
+
+    //Simple level display
+    public void bindLevel(IntegerProperty levelProperty) {
+        levelProperty.addListener((observable, oldValue, newValue) -> {
+            System.out.println("Level Up! Current Level: " + newValue);
+        });
     }
 }

@@ -1,5 +1,8 @@
 package com.comp2042;
 
+import com.comp2042.model.EventSource;
+import com.comp2042.model.EventType;
+
 public final class MoveEvent {
     private final EventType eventType;
     private final EventSource eventSource;
